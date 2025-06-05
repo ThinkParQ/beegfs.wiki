@@ -3,17 +3,17 @@
 This document is intended for both BeeGFS developers and community contributors who want to
 understand how changes flow through the BeeGFS codebase.
 
-TL;DR – The default branch (e.g., main) always tracks the stable head of the latest major release,
-while a develop branch collects new feature development for the next major or minor release.
+TL;DR – The default branch (e.g., main) always tracks active development on the current major
+release. Release branches are used to backport fixes/changes to a specific minor release.
 
 ## Overview
 This document outlines our Git workflow strategy for managing BeeGFS releases following [semantic
 versioning](https://semver.org/). It reflects our desire to:
 
-- Minimize overhead and avoid excessive backporting to multiple branches.
-- Keep the default branch (e.g., `main`) stable and always shippable for patch releases.
-  - The default branch will be referred to as `main` in this document for simplicity/consistency,
-    but the name may differ depending on the repository.
+- Minimize developer friction and overhead.
+- Allow for precise backporting of fixes to patch specific minor releases.
+- Allow scheduled CI workflows to run on the branch where most development occurs.
+  - Note GitHub only supports scheduled workflows on the default branch.
 - Support a clear, [predictable release
   lifecycle](https://github.com/ThinkParQ/beegfs/blob/master/SUPPORT.md).
 
@@ -25,63 +25,67 @@ versioning](https://semver.org/). It reflects our desire to:
 
 | Branch            | Purpose                                                        |
 | ----------------- | -------------------------------------------------------------- |
-| `main` (default)  | Stable branch always shippable for patch releases.             |
-| `develop`         | Active development branch for the next major or minor release. |
-| `username/feat/*` | Feature branches off `develop`                                 |
+| `main` (default)  | Active development branch for the next major or minor release. |
+| `release-7.4`     | Release branch where fixes to 7.4 are backported.              |
+| `release-8.0`     | Release branch where fixes to 8.0 are backported.              |
+| `release-8.1`     | Release branch where fixes to 8.1 are backported.              |
+| `username/feat/*` | Feature branches off `main`                                    |
 | `username/fix/*`  | Bug fix branches off `main`                                    |
 
 # 🔁 Development & Release Workflow
 
-## 🔧 Patch Releases
-- Bug/cosmetic fixes, doc improvements, and test/CI changes land directly on `main`.
-  - Except if these changes only affect functionality in the next major/minor release (e.g., fixing
-    a bug in a new feature or adding docs/CI for new features).
-- Tag and ship as needed (e.g., `v8.0.1`).
-- No need to cherry-pick changes from `main` to `develop` unless they affect ongoing feature work.
-  If needed changes from `main` can be periodically merged into `develop` via a merge commit.
-
 ## 🧪 Major/Minor Releases
 
 ### Development Phase
-- Features are developed on `*/feat/*` branches and merged into the `develop` branch.
-- Bug fixes only affecting `main` are created from and merged into `main` using `*/bug/*` branches.
-  - If a bug fix on `main` affects ongoing work in `develop`, we merge `main` into `develop` as
-    needed (with team coordination).
+- New features are developed on `*/feat/*` branches and merged into the `main` branch.
+- Bug fixes, doc updates, and CI changes affecting `main` are merged into the `main` branch.
+  - If these changes also affect previous releases, they may be backported to the appropriate
+    release branch(es). See Patch Releases below.
+  - If these changes only affect previous release(s), corresponding branches should be based on the
+    target release branch and only merged to that release branch. See Patch Releases below.
 
 ### 🧊 Soft Code Freeze
 Prior to a planned major/minor release a soft code freeze will be initiated:
 
-- `main` is merged into `develop` via a merge commit to avoid last minute merge conflicts when later
-  merging `develop` into `main`.
 - No new PRs are allowed unless critical. The focus is on reviewing/testing/merging outstanding PRs
-  to the `develop` branch and ensuring it is stable.
+  to the `main` branch and ensuring it is stable.
 - Depending on the size of the release one or more beta releases may be tagged to allow packages to
   be built for internal/external testing.
 
 ### 🧱 Hard Code Freeze
 After the soft code freeze a hard code freeze is enacted:
 
-- If additional changes were made on `main` they are merged into `develop` using a merge commit.
 - No additional PRs are merged unless critical. The focus is on testing and updating documentation.
 - Depending on the size of the release one or more release candidates will be tagged to allow
   packages to be built for final internal/external testing.
 
 ###  🚀 Release Day
-- On all repos `develop` is merged into `main` using a merge commit to clearly denote the release
-  point in the history.
-- A tag for the release is pushed to all repos (e.g., `v8.1.0`) triggering package builds.
+
+- A tag for the release is pushed to all repos (e.g., `v8.1.0`), triggering package builds. A new
+  release branch (e.g., `release-8.1`) is also created to support future backports.
 - Once packages are available in all repositories, the corresponding tag is provided to our release
   automation which handles collecting all packages and building them into the OS package repository.
 - The OS package repository is sanity checked then published along with updated user docs.
 
+## 🔧 Patch Releases
+
+- Bug fixes merged into `main` may be backported to one or more `release-x` branches, as needed,
+  according to the BeeGFS support policy.
+- Some fixes (e.g., for older versions) may only apply to a specific `release-x` branch and can be
+  made directly there, without involving `main`.
+- Patch releases are tagged and ship as needed from `release-x` branches (e.g., `v8.0.1`).
+
 ## 📌 Summary
 
-- Bug/cosmetic fixes, doc improvements, and test/CI changes that don't affect the next major/minor
-  version are merged directly to the `main` branch ensuring it is always stable and release-ready.
-- The `develop` branch collects all new feature work. As needed changes from `main` are merged to
-  `develop` using a merge commit, at minimum ahead of a release as part of the code freezes.
-- Right before each release all new features are merged from the `develop` branch into the `main`
-  branch using a merge commit.
+- All active development (features, fixes, docs, CI, etc.) takes place in the `main` branch.
+  - The `main` branch must remain stable and always ready for the next major or minor release.
+  - On release day, a tag (e.g., `v8.1.0`) is created on `main` and a corresponding `release-X.Y`
+    branch is created to support future backports.
+- Critical or supported bug fixes may be backported from `main` to one or more `release-X.Y`
+  branches based on the BeeGFS support policy.
+  - Some fixes may only apply to older release branches and can be committed directly there.
+  - Patch releases are tagged and shipped as needed from the relevant `release-X.Y` branch (e.g.,
+    `v8.0.1`).
 
-This workflow helps us remain fast-moving, semver-compliant, and avoid unnecessary overhead from
-backporting or managing too many branches.
+This workflow minimizes overhead, supports a stable release cadence, and simplifies collaboration
+for both internal and external contributors.
