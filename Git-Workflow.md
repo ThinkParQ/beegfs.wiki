@@ -3,7 +3,7 @@
 This document is intended for both BeeGFS developers and community contributors who want to
 understand how changes flow through the BeeGFS codebase.
 
-TL;DR – The default branch (e.g., main) always tracks active development on the current major
+TL;DR – The default branch (typically main) always tracks active development on the current major
 release. Release branches are used to backport fixes/changes to a specific minor release.
 
 ## Overview
@@ -56,6 +56,10 @@ Prior to a planned major/minor release a soft code freeze will be initiated:
 After the soft code freeze a hard code freeze is enacted:
 
 - No additional PRs are merged unless critical. The focus is on testing and updating documentation.
+  - While automated checks run on every PR and continuously on the main branch to catch issues
+    early, the intent of the hard code freeze is to validate the release as a whole. All changes for
+    that release are tested together through functional, integration, performance/stress, and
+    interoperability testing to ensure regressions or new issues are caught before shipping.
 - Depending on the size of the release one or more release candidates will be tagged to allow
   packages to be built for final internal/external testing.
 

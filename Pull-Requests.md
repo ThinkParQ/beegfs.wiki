@@ -29,7 +29,7 @@ Key takeaways:
 
 ## General Process
 
-In general we have branch protection rules setup for branches like `main`, `master`, `b7.4`,
+In general we have branch protection rules setup for branches like `main`, `master`, `release-X`,
 requiring a pull request to contribute to these branches. Our standards ruleset requires:
 
 * At least one approval by an approved reviewer/code owner.
@@ -37,24 +37,28 @@ requiring a pull request to contribute to these branches. Our standards ruleset 
   * This notably means you can rebase and squash changes after PRs are approved without requiring
     re-approval, and also be confident nothing changed unintentionally.
     ([reference](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-pull-request-reviews-before-merging)).
-* Required required checks must be passing.
+* All required GitHub Actions checks must pass before merging. These include automated unit and
+  integration tests, static code analysis, security and license compliance scans, contributor
+  verification, and other quality gates defined for the repository.
 * All conversations must be resolved.
 
 When merging PRs where multiple commits should be merged to the base branch only merge commits are
 allowed (not rebase merging). When using a merge commit to merge multiple commits you are
 responsible for first reasonably squashing down the commit history on your local system before
-merging. For example WIP or "fixing" or "addressing review" commits should always be squashed.
+merging. For example WIP or "fixing" or "addressing review" commits should always be squashed. When
+using a merge commit the commit message of the merge commit will default to `Merge pull request
+#<NUM> from ThinkParQ/<branch>` (do not change this).
 
 Note: We do not allow rebase merging because we want to ensure there is a commit that includes the
 PR ID to ensure future code "archeologists" can easily find the original PR where discussion on the
 changes took place.
 
 If you only need to merge a single commit or want to automatically squash multiple commits into one
-commit you can use the "Squash and merge" option. By default the commit message for both merge
-strategies defaults to the PR title including the ID. While you can (and often should) cleanup the
-commit message (especially the long description when squashing multiple commits together), DO NOT
-remove the PR ID from the commit message to ensure we can easily associate a particular commit with
-the PR where it was introduced.
+commit you can use the "Squash and merge" option. By default the squash commit message will include
+the PR title and ID as the commit message. While you can (and often should) cleanup the commit
+message to ensure it follows the conventional commit standards (especially the long description when
+squashing multiple commits together), DO NOT remove the PR ID from the commit message to ensure we
+can easily associate a particular commit with the PR where it was introduced.
 
 We also automatically delete head branches after PRs are merged to keep the branch pool tidy. 
 These can be restored anytime from the original PR if needed.
