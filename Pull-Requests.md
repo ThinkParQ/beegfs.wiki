@@ -80,7 +80,7 @@ Each commit message should follow this structure:
 * [optional scope]: The specific package, module, or component the change affects (in parentheses).
 * <description>: A concise summary of the change, written in lowercase with no ending punctuation.
 
-As a special case, when backporting a commit to a prior release (usually with a cherry-pick), prefix the commit message with `[major.minor]` for example `[7.4] fix(ctl): some issue` and mention the original commit at the bottom of the extended description in the form `(cherry picked from commit abc1234)`.
+As a special case, when backporting a commit to a prior release (usually with a cherry-pick), prefix the commit message with `[major.minor]` for example `[7.4] fix(ctl): some issue` and mention the original commit at the bottom of the extended description in the form `(cherry picked from commit abc1234)` (this is done automatically if you do `git cherry-pick -x <commit-hash>` which is the preferred approach).
 
 #### Commit Types:
 
