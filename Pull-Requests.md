@@ -178,8 +178,14 @@ TIP: You can find a list of all PRs where your review has been requested
 
     ![Requested Changes](images/requested_changes.png "Requested Changes")
     
-2. Make changes and respond to their comments or simply use the "Resolve conversation" button if no
-   response is needed to mark you've addressed the feedback.
+2. Make changes and respond to review comments or simply "like" the comment if no
+   response is needed to indicate you've addressed the feedback. 
+   1. In general it is preferred not to resolve these conversation threads so reviewers can quickly
+      go back through their previous comments and mark them as resolved after verifying the
+      resolution was acceptable. The exception is once the PR is approved, it is fine to go back and
+      resolve any open threads as at this point the reviewer has indicated they are okay with the
+      current state and remaining open threads are usually just commentary/thoughts that don't
+      require further changes (or threads the reviewer overlooked resolving).
    1. Prefer not to rebase or force push changes as this can make it difficult for the reviewer to
       go back and see what was updated. 
 
@@ -205,6 +211,9 @@ TIP: You can find a list of all PRs where your review has been requested
 
 2. Follow the same process as before to comment on the PR as needed then submit a review either
    approving or requesting changes.
+
+  1. Click "Resolve conversation" on threads to acknowledge you are good with how that thread was
+     resolved or provide a follow on comment if further work is needed.
 
 ### Contributor: Merging a PR
 
