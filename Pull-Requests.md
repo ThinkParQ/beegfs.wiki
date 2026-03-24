@@ -82,6 +82,15 @@ Each commit message should follow this structure:
 
 As a special case, when backporting a commit to a prior release (usually with a cherry-pick), prefix the commit message with `[major.minor]` for example `[7.4] fix(ctl): some issue` and mention the original commit at the bottom of the extended description in the form `(cherry picked from commit abc1234)`. This is done automatically if you do `git cherry-pick -x -e <commit-hash>` which is the preferred approach and `-e` will also allow you to edit the commit message.
 
+When backporting:
+* Cherry-pick changes to a branch named `<username>/backport/<release>-fixes`.
+* When editing the commit message using `git cherry-pick` leave any original references to PR numbers intact.
+* Create a PR for the backport branch targeted the appropriate `release-X` branch.
+* When merging the backport PR:
+  * If there are multiple commits always us a merge commit. The merge commit itself has a reference to the backport PR.
+  * If there is a single commit use a squash merge, HOWEVER remove the original PR ID from the commit message and leave only the backport PR ID. The original PR ID can be found in the backport PR.
+
+
 #### Commit Types:
 
 Each commit should begin with a type that categorizes the change. This helps maintain clarity,
